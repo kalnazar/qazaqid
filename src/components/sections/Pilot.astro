@@ -1,0 +1,49 @@
+---
+import { contactEmail, mailtoHref } from '@/config/site';
+import type { Dictionary } from '@/i18n/types';
+
+import Button from '../ui/Button.astro';
+import PointList from '../ui/PointList.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  content: Dictionary['pilot'];
+  ctaLabel: string;
+}
+
+const { content, ctaLabel } = Astro.props;
+const mailto = mailtoHref(content.mailSubject);
+---
+
+<Section id="pilot" heading={content}>
+  <PointList items={content.items} />
+  <div class="contact">
+    <Button href={mailto}>{ctaLabel}</Button>
+    <p class="contact__email">
+      {content.contactLabel} <a href={mailto}>{contactEmail}</a>
+    </p>
+  </div>
+  <p class="closing">{content.closing}</p>
+</Section>
+
+<style>
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-7);
+  }
+
+  .contact__email {
+    color: var(--color-ink-muted);
+  }
+
+  .closing {
+    margin-top: var(--space-8);
+    font-size: var(--text-display);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.03em;
+  }
+</style>

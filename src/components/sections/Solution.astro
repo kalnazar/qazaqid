@@ -1,0 +1,16 @@
+---
+import type { Dictionary } from '@/i18n/types';
+
+import PointList from '../ui/PointList.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  content: Dictionary['solution'];
+}
+
+const { content } = Astro.props;
+---
+
+<Section id="solution" heading={content}>
+  <PointList items={content.points} />
+</Section>

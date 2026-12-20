@@ -1,0 +1,53 @@
+---
+import '@/styles/global.css';
+
+import { defaultLocale, localeHomePath, localeInfo, locales, type Locale } from '@/i18n';
+import { absoluteUrl, withBase } from '@/utils/url';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+}
+
+const { locale, title, description } = Astro.props;
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toString() : undefined;
+const ogImageUrl = absoluteUrl('og-image.png', Astro.site);
+const toAbsolute = (path: string) => (Astro.site ? new URL(path, Astro.site).toString() : path);
+const alternates = [
+  ...locales.map((alternate) => ({
+    hreflang: alternate,
+    href: toAbsolute(localeHomePath(alternate)),
+  })),
+  { hreflang: 'x-default', href: toAbsolute(localeHomePath(defaultLocale)) },
+];
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {alternates.map((alternate) => (
+      <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
+    ))}
+
+    <link rel="icon" type="image/png" href={withBase('favicon.png')} />
+    <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:locale" content={localeInfo[locale].ogLocale} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

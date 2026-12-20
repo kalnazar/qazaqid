@@ -1,0 +1,39 @@
+---
+import type { Source } from '@/i18n/types';
+
+interface Props {
+  label: string;
+  externalLinkHint: string;
+  sources: Source[];
+}
+
+const { label, externalLinkHint, sources } = Astro.props;
+---
+
+<p class="sources">
+  <span>{label}:</span>{' '}
+  {sources.map((source, index) => (
+    <>
+      <a href={source.url} target="_blank" rel="noopener noreferrer">
+        {source.label}
+        <span class="visually-hidden">({externalLinkHint})</span>
+      </a>
+      {index < sources.length - 1 && '; '}
+    </>
+  ))}
+</p>
+
+<style>
+  .sources {
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .sources a {
+    color: inherit;
+  }
+
+  .sources a:hover {
+    color: var(--color-link);
+  }
+</style>

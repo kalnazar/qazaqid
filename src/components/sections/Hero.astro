@@ -1,0 +1,87 @@
+---
+import { mailtoHref } from '@/config/site';
+import type { Dictionary } from '@/i18n/types';
+
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+import RedactedDocument from '../ui/RedactedDocument.astro';
+
+interface Props {
+  content: Dictionary['hero'];
+  hiddenLabel: string;
+  mailSubject: string;
+}
+
+const { content, hiddenLabel, mailSubject } = Astro.props;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <Container class="hero__inner">
+    <div class="hero__text">
+      <p class="hero__affiliation">{content.affiliation}</p>
+      <h1 id="hero-title" class="hero__title">
+        {content.title}
+      </h1>
+      <p class="hero__lead">{content.lead}</p>
+      <div class="hero__actions">
+        <Button href={mailtoHref(mailSubject)}>{content.primaryCta}</Button>
+        <Button href="#solution" variant="text">
+          {content.secondaryCta}
+        </Button>
+      </div>
+    </div>
+    <div class="hero__document">
+      <RedactedDocument content={content.document} hiddenLabel={hiddenLabel} animate />
+    </div>
+  </Container>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(3.5rem, 2rem + 7vw, 8rem) var(--space-section);
+  }
+
+  .hero :global(.hero__inner) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+  }
+
+  .hero__text {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .hero__affiliation {
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .hero__title {
+    font-size: var(--text-display);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.03em;
+  }
+
+  .hero__lead {
+    max-width: 34rem;
+    font-size: var(--text-md);
+    color: var(--color-ink-muted);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 56rem) {
+    .hero :global(.hero__inner) {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { localeHomePath, localeInfo, locales, type Locale } from '@/i18n';
+
+interface Props {
+  current: Locale;
+  label: string;
+}
+
+const { current, label } = Astro.props;
+---
+
+<nav class="language-switcher" aria-label={label}>
+  <ul role="list">
+    {locales.map((locale) => (
+      <li>
+        <a
+          href={localeHomePath(locale)}
+          hreflang={locale}
+          lang={locale}
+          aria-current={locale === current ? 'page' : undefined}
+        >
+          <span aria-hidden="true">{localeInfo[locale].label}</span>
+          <span class="visually-hidden">{localeInfo[locale].name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .language-switcher ul {
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  .language-switcher a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding-inline: var(--space-2);
+    border-radius: var(--radius);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+    text-decoration: none;
+  }
+
+  .language-switcher a:hover {
+    color: var(--color-ink);
+  }
+
+  .language-switcher a[aria-current='page'] {
+    background: var(--color-tint);
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+</style>

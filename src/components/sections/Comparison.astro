@@ -1,0 +1,91 @@
+---
+import type { Dictionary } from '@/i18n/types';
+
+import Section from '../ui/Section.astro';
+
+interface Props {
+  content: Dictionary['comparison'];
+}
+
+const { content } = Astro.props;
+const ownColumn = content.columns.length - 1;
+---
+
+<Section id="comparison" heading={content}>
+  <div class="table-wrapper" role="region" aria-label={content.caption} tabindex="0">
+    <table>
+      <caption class="visually-hidden">{content.caption}</caption>
+      <thead>
+        <tr>
+          <td></td>
+          {content.columns.map((column, index) => (
+            <th scope="col" class:list={{ own: index === ownColumn }}>
+              {column}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {content.rows.map((row) => (
+          <tr>
+            <th scope="row">{row.feature}</th>
+            {row.cells.map((cell, index) => (
+              <td class:list={{ own: index === ownColumn }}>{cell}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">{content.note}</p>
+</Section>
+
+<style>
+  .table-wrapper {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 42rem;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+    border-bottom: 1px solid var(--color-rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink-muted);
+  }
+
+  thead td {
+    width: 28%;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  td {
+    color: var(--color-ink-muted);
+  }
+
+  .own {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .note {
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+    color: var(--color-ink-muted);
+  }
+</style>

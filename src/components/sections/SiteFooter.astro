@@ -1,0 +1,46 @@
+---
+import { localeHomePath, type Locale } from '@/i18n';
+import type { Dictionary } from '@/i18n/types';
+
+import Container from '../ui/Container.astro';
+import Logo from '../ui/Logo.astro';
+
+interface Props {
+  locale: Locale;
+  content: Dictionary['footer'];
+}
+
+const { locale, content } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <Container>
+    <div class="site-footer__inner">
+      <Logo href={localeHomePath(locale)} />
+      <div class="site-footer__meta">
+        <p>{content.affiliation}</p>
+        <p>{content.mockupNote}</p>
+        <p>© {year} QazaqID</p>
+      </div>
+    </div>
+  </Container>
+</footer>
+
+<style>
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .site-footer__meta {
+    display: grid;
+    gap: var(--space-1);
+  }
+</style>

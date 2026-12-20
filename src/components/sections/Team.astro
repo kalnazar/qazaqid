@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+
+import { teamPhotos } from '@/assets/team';
+import type { Dictionary } from '@/i18n/types';
+
+import Section from '../ui/Section.astro';
+
+interface Props {
+  content: Dictionary['team'];
+}
+
+const { content } = Astro.props;
+---
+
+<Section id="team" heading={content}>
+  <ul class="members" role="list">
+    {content.members.map((member) => (
+      <li class="member">
+        <Image
+          class="member__photo"
+          src={teamPhotos[member.id]}
+          alt={member.name}
+          width={112}
+          height={112}
+          densities={[1, 2]}
+        />
+        <h3 class="member__name">{member.name}</h3>
+        <p class="member__role">{member.role}</p>
+        <p class="member__details">{member.details}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="status">{content.status}</p>
+</Section>
+
+<style>
+  .members {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-6) var(--space-7);
+  }
+
+  .member {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+  }
+
+  .member__photo {
+    width: 7rem;
+    height: 7rem;
+    margin-bottom: var(--space-4);
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 0 0 1px var(--color-rule);
+  }
+
+  .member__name {
+    font-size: var(--text-md);
+  }
+
+  .member__details {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .status {
+    margin-top: var(--space-7);
+    color: var(--color-ink-muted);
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import type { Dictionary } from '@/i18n/types';
+
+import PointList from '../ui/PointList.astro';
+import Section from '../ui/Section.astro';
+import SourceList from '../ui/SourceList.astro';
+
+interface Props {
+  content: Dictionary['mission'];
+  common: Dictionary['common'];
+}
+
+const { content, common } = Astro.props;
+---
+
+<Section id="mission" heading={content}>
+  <PointList items={content.points} />
+  <div class="sources">
+    <SourceList
+      label={common.sourcesLabel}
+      externalLinkHint={common.externalLink}
+      sources={content.sources}
+    />
+  </div>
+</Section>
+
+<style>
+  .sources {
+    margin-top: var(--space-7);
+  }
+</style>

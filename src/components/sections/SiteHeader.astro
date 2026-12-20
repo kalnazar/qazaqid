@@ -1,0 +1,112 @@
+---
+import { mailtoHref } from '@/config/site';
+import { localeHomePath, type Locale } from '@/i18n';
+import type { Dictionary } from '@/i18n/types';
+
+import Container from '../ui/Container.astro';
+import LanguageSwitcher from '../ui/LanguageSwitcher.astro';
+import Logo from '../ui/Logo.astro';
+
+interface Props {
+  locale: Locale;
+  content: Dictionary['nav'];
+  mailSubject: string;
+}
+
+const { locale, content, mailSubject } = Astro.props;
+---
+
+<a class="skip-link" href="#main">
+  {content.skipToContent}
+</a>
+<header class="site-header">
+  <Container class="site-header__inner">
+    <Logo href={localeHomePath(locale)} />
+    <nav class="site-header__nav" aria-label={content.label}>
+      <ul role="list">
+        {content.links.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="site-header__cta" href={mailtoHref(mailSubject)}>
+      {content.cta}
+    </a>
+    <LanguageSwitcher current={locale} label={content.languageLabel} />
+  </Container>
+</header>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-paper);
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .site-header :global(.site-header__inner) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    min-height: var(--header-height);
+  }
+
+  .site-header__nav {
+    margin-left: auto;
+  }
+
+  .site-header__nav ul {
+    display: flex;
+    gap: var(--space-5);
+  }
+
+  .site-header__nav a,
+  .site-header__cta {
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .site-header__nav a {
+    color: var(--color-ink-muted);
+  }
+
+  .site-header__nav a:hover {
+    color: var(--color-ink);
+  }
+
+  .site-header__cta {
+    font-weight: 500;
+  }
+
+  @media (max-width: 52rem) {
+    .site-header__nav {
+      display: none;
+    }
+
+    .site-header__cta {
+      display: none;
+    }
+
+    .site-header :global(.language-switcher) {
+      margin-left: auto;
+    }
+  }
+</style>

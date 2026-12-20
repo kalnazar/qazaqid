@@ -1,0 +1,41 @@
+---
+import { getDictionary, type Locale } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+import Architecture from './sections/Architecture.astro';
+import Comparison from './sections/Comparison.astro';
+import Demo from './sections/Demo.astro';
+import DiplomaExample from './sections/DiplomaExample.astro';
+import Hero from './sections/Hero.astro';
+import Mission from './sections/Mission.astro';
+import Pilot from './sections/Pilot.astro';
+import Problem from './sections/Problem.astro';
+import SiteFooter from './sections/SiteFooter.astro';
+import SiteHeader from './sections/SiteHeader.astro';
+import Solution from './sections/Solution.astro';
+import Team from './sections/Team.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getDictionary(locale);
+---
+
+<BaseLayout locale={locale} title={t.meta.title} description={t.meta.description}>
+  <SiteHeader locale={locale} content={t.nav} mailSubject={t.pilot.mailSubject} />
+  <main id="main">
+    <Hero content={t.hero} hiddenLabel={t.common.hiddenValue} mailSubject={t.pilot.mailSubject} />
+    <Problem content={t.problem} common={t.common} />
+    <Solution content={t.solution} />
+    <Architecture content={t.architecture} />
+    <Demo content={t.demo} />
+    <DiplomaExample content={t.diploma} hiddenLabel={t.common.hiddenValue} />
+    <Comparison content={t.comparison} />
+    <Mission content={t.mission} common={t.common} />
+    <Team content={t.team} />
+    <Pilot content={t.pilot} ctaLabel={t.nav.cta} />
+  </main>
+  <SiteFooter locale={locale} content={t.footer} />
+</BaseLayout>

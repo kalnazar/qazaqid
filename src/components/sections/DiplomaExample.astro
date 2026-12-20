@@ -1,0 +1,17 @@
+---
+import type { Dictionary } from '@/i18n/types';
+
+import RedactedDocument from '../ui/RedactedDocument.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  content: Dictionary['diploma'];
+  hiddenLabel: string;
+}
+
+const { content, hiddenLabel } = Astro.props;
+---
+
+<Section id="diploma" heading={content} split>
+  <RedactedDocument content={content.document} hiddenLabel={hiddenLabel} />
+</Section>

@@ -1,0 +1,73 @@
+---
+import { idCardScreens } from '@/assets/screens';
+import type { Dictionary } from '@/i18n/types';
+
+import PhoneScreen from '../ui/PhoneScreen.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  content: Dictionary['demo'];
+}
+
+const { content } = Astro.props;
+---
+
+<Section id="demo" heading={content}>
+  <ol class="steps" role="list">
+    {idCardScreens.map((screen, index) => (
+      <li class="step">
+        <PhoneScreen src={screen} alt={content.screenAlts[index] ?? ''} />
+        <p class="step__caption">
+          <span class="step__number">{index + 1}</span>
+          {content.steps[index]}
+        </p>
+      </li>
+    ))}
+  </ol>
+  <p class="disclaimer">{content.disclaimer}</p>
+</Section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .step {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .step__caption {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .step__number {
+    font-weight: 600;
+    color: var(--color-link);
+  }
+
+  .disclaimer {
+    margin-top: var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  @media (max-width: 60rem) {
+    .steps {
+      grid-template-columns: repeat(5, min(15rem, 70%));
+      overflow-x: auto;
+      padding-bottom: var(--space-4);
+      scroll-snap-type: x mandatory;
+    }
+
+    .step {
+      scroll-snap-align: start;
+    }
+  }
+</style>

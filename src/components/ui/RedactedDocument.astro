@@ -1,0 +1,158 @@
+---
+import type { RedactedDocumentContent } from '@/i18n/types';
+
+interface Props {
+  content: RedactedDocumentContent;
+  hiddenLabel: string;
+  animate?: boolean;
+}
+
+const { content, hiddenLabel, animate = false } = Astro.props;
+
+// Varied bar lengths read as real, differently sized values.
+const barWidths = [78, 46, 34, 58, 28, 64];
+---
+
+<figure class:list={['document', { 'document--animate': animate }]}>
+  <p class="document__title">{content.title}</p>
+  <dl class="document__fields">
+    {content.hiddenFields.map((field, index) => (
+      <div class="document__row">
+        <dt>{field}</dt>
+        <dd>
+          <span
+            class="document__bar"
+            style={{
+              '--bar-width': `${barWidths[index % barWidths.length]}%`,
+              '--bar-index': index,
+            }}
+          >
+            <span class="visually-hidden">{hiddenLabel}</span>
+          </span>
+        </dd>
+      </div>
+    ))}
+    {content.revealed.map((item) => (
+      <div class="document__row document__row--revealed">
+        <dt>{item.label}</dt>
+        <dd>
+          {item.value}
+          <svg class="document__check" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8.5l3.2 3L13 4.5" />
+          </svg>
+        </dd>
+      </div>
+    ))}
+  </dl>
+  <figcaption class="document__note">{content.note}</figcaption>
+</figure>
+
+<style>
+  .document {
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius);
+    background: var(--color-paper);
+  }
+
+  .document__title {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-rule);
+    font-weight: 600;
+  }
+
+  .document__fields {
+    padding: var(--space-2) var(--space-5);
+  }
+
+  .document__row {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 2.75rem;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .document__row dt {
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .document__bar {
+    display: block;
+    width: var(--bar-width);
+    height: 0.875rem;
+    background: var(--color-redaction);
+    transform-origin: left center;
+  }
+
+  .document__row--revealed {
+    margin-inline: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3);
+    border-bottom: none;
+    border-radius: var(--radius);
+    background: var(--color-verified-tint);
+  }
+
+  .document__row--revealed + .document__row--revealed {
+    margin-top: 2px;
+  }
+
+  .document__row--revealed dt {
+    color: var(--color-verified);
+  }
+
+  .document__row--revealed dd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-weight: 600;
+  }
+
+  .document__check {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: var(--color-verified);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .document__note {
+    padding: var(--space-3) var(--space-5) var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--color-ink-muted);
+  }
+
+  /* The page's single orchestrated moment: fields get redacted one by one. */
+  .document--animate .document__bar {
+    animation: redact 420ms var(--ease-out) both;
+    animation-delay: calc(400ms + var(--bar-index) * 110ms);
+  }
+
+  .document--animate .document__row--revealed {
+    animation: reveal 500ms var(--ease-out) both;
+    animation-delay: 1100ms;
+  }
+
+  @keyframes redact {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .document__row {
+      grid-template-columns: 7.5rem 1fr;
+    }
+  }
+</style>

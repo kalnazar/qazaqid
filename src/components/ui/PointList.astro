@@ -1,0 +1,40 @@
+---
+import type { TitledText } from '@/i18n/types';
+
+interface Props {
+  items: TitledText[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="points" role="list">
+  {items.map((item) => (
+    <li class="point">
+      <h3 class="point__title">{item.title}</h3>
+      <p class="point__text">{item.text}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .points {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: var(--space-6) var(--space-7);
+  }
+
+  .point {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+  }
+
+  .point__title {
+    font-size: var(--text-md);
+  }
+
+  .point__text {
+    color: var(--color-ink-muted);
+  }
+</style>
