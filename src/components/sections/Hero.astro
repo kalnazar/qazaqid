@@ -24,24 +24,45 @@ const { content, hiddenLabel, mailSubject } = Astro.props;
       </h1>
       <p class="hero__lead">{content.lead}</p>
       <div class="hero__actions">
-        <Button href={mailtoHref(mailSubject)}>{content.primaryCta}</Button>
+        <Button href={mailtoHref(mailSubject)} variant="accent">
+          {content.primaryCta}
+        </Button>
         <Button href="#solution" variant="text">
           {content.secondaryCta}
         </Button>
       </div>
     </div>
     <div class="hero__document">
-      <RedactedDocument content={content.document} hiddenLabel={hiddenLabel} animate />
+      <RedactedDocument content={content.document} hiddenLabel={hiddenLabel} animate floating />
     </div>
   </Container>
 </section>
 
 <style>
   .hero {
-    padding-block: clamp(3.5rem, 2rem + 7vw, 8rem) var(--space-section);
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(3.5rem, 2rem + 7vw, 8rem) clamp(4.5rem, 3rem + 7vw, 9rem);
+    color: var(--color-on-navy);
+    background:
+      radial-gradient(40rem 30rem at 78% 45%, rgb(60 200 240 / 0.22), transparent 65%),
+      radial-gradient(50rem 40rem at 0% 100%, rgb(29 95 224 / 0.28), transparent 60%),
+      var(--color-navy);
+  }
+
+  /* A faint dot grid, like the pixels trailing the logo's shield. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(115deg, transparent 35%, black 75%);
+    pointer-events: none;
   }
 
   .hero :global(.hero__inner) {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: center;
@@ -54,8 +75,12 @@ const { content, hiddenLabel, mailSubject } = Astro.props;
   }
 
   .hero__affiliation {
+    justify-self: start;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-navy-line);
+    border-radius: 999px;
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
+    color: var(--color-on-navy-muted);
   }
 
   .hero__title {
@@ -63,12 +88,13 @@ const { content, hiddenLabel, mailSubject } = Astro.props;
     font-weight: 600;
     line-height: var(--leading-tight);
     letter-spacing: -0.03em;
+    color: var(--color-paper);
   }
 
   .hero__lead {
     max-width: 34rem;
     font-size: var(--text-md);
-    color: var(--color-ink-muted);
+    color: var(--color-on-navy-muted);
   }
 
   .hero__actions {
@@ -79,9 +105,17 @@ const { content, hiddenLabel, mailSubject } = Astro.props;
     margin-top: var(--space-2);
   }
 
+  .hero__document {
+    transform: rotate(-1.5deg);
+  }
+
   @media (max-width: 56rem) {
     .hero :global(.hero__inner) {
       grid-template-columns: 1fr;
+    }
+
+    .hero__document {
+      transform: none;
     }
   }
 </style>

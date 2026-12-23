@@ -15,10 +15,12 @@ const { content, ctaLabel } = Astro.props;
 const mailto = mailtoHref(content.mailSubject);
 ---
 
-<Section id="pilot" heading={content}>
-  <PointList items={content.items} />
+<Section id="pilot" heading={content} tone="dark">
+  <PointList items={content.items} icons={['flask', 'shield', 'plug']} />
   <div class="contact">
-    <Button href={mailto}>{ctaLabel}</Button>
+    <Button href={mailto} variant="accent">
+      {ctaLabel}
+    </Button>
     <p class="contact__email">
       {content.contactLabel} <a href={mailto}>{contactEmail}</a>
     </p>
@@ -36,7 +38,11 @@ const mailto = mailtoHref(content.mailSubject);
   }
 
   .contact__email {
-    color: var(--color-ink-muted);
+    color: var(--color-on-navy-muted);
+  }
+
+  .contact__email a {
+    color: var(--color-paper);
   }
 
   .closing {
@@ -45,5 +51,6 @@ const mailto = mailtoHref(content.mailSubject);
     font-weight: 600;
     line-height: var(--leading-tight);
     letter-spacing: -0.03em;
+    color: var(--color-paper);
   }
 </style>

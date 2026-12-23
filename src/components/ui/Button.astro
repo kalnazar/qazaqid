@@ -1,7 +1,8 @@
 ---
 interface Props {
   href: string;
-  variant?: 'primary' | 'text';
+  /** primary: solid blue on light; accent: cyan on navy; text: underlined link. */
+  variant?: 'primary' | 'accent' | 'text';
 }
 
 const { href, variant = 'primary' } = Astro.props;
@@ -15,17 +16,21 @@ const { href, variant = 'primary' } = Astro.props;
   .button {
     display: inline-flex;
     align-items: center;
-    min-height: 2.75rem;
+    min-height: 3rem;
     font-weight: 500;
   }
 
-  .button--primary {
+  .button--primary,
+  .button--accent {
     padding-inline: var(--space-5);
     border-radius: var(--radius);
-    background: var(--color-link);
-    color: var(--color-paper);
     text-decoration: none;
     transition: background-color 150ms ease;
+  }
+
+  .button--primary {
+    background: var(--color-link);
+    color: var(--color-paper);
   }
 
   .button--primary:hover {
@@ -33,7 +38,22 @@ const { href, variant = 'primary' } = Astro.props;
     color: var(--color-paper);
   }
 
+  .button--accent {
+    background: var(--color-cyan);
+    color: var(--color-navy);
+  }
+
+  .button--accent:hover {
+    background: var(--color-cyan-strong);
+    color: var(--color-navy);
+  }
+
   .button--text {
-    color: var(--color-ink);
+    color: inherit;
+  }
+
+  .button--text:hover {
+    color: inherit;
+    text-decoration-thickness: 2px;
   }
 </style>

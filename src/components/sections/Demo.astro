@@ -12,7 +12,7 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<Section id="demo" heading={content}>
+<Section id="demo" heading={content} tone="tint">
   <ol class="steps" role="list">
     {idCardScreens.map((screen, index) => (
       <li class="step">
@@ -31,7 +31,8 @@ const { content } = Astro.props;
   .steps {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--space-5);
+    gap: var(--space-6);
+    padding-inline: 6px;
   }
 
   .step {
@@ -40,16 +41,29 @@ const { content } = Astro.props;
     gap: var(--space-4);
   }
 
+  .step {
+    padding-top: 6px;
+  }
+
   .step__caption {
     display: grid;
-    grid-template-columns: 1.25rem 1fr;
+    grid-template-columns: 1.75rem 1fr;
+    align-items: start;
     gap: var(--space-2);
+    margin-top: var(--space-2);
     font-size: var(--text-sm);
   }
 
   .step__number {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--color-navy);
+    font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--color-link);
+    color: var(--color-cyan);
   }
 
   .disclaimer {

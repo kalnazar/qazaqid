@@ -13,7 +13,7 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<Section id="team" heading={content}>
+<Section id="team" heading={content} tone="tint">
   <ul class="members" role="list">
     {content.members.map((member) => (
       <li class="member">
@@ -21,8 +21,8 @@ const { content } = Astro.props;
           class="member__photo"
           src={teamPhotos[member.id]}
           alt={member.name}
-          width={112}
-          height={112}
+          width={128}
+          height={128}
           densities={[1, 2]}
         />
         <h3 class="member__name">{member.name}</h3>
@@ -48,12 +48,14 @@ const { content } = Astro.props;
   }
 
   .member__photo {
-    width: 7rem;
-    height: 7rem;
+    width: 8rem;
+    height: 8rem;
     margin-bottom: var(--space-4);
     border-radius: 50%;
     object-fit: cover;
-    box-shadow: 0 0 0 1px var(--color-rule);
+    box-shadow:
+      0 0 0 4px var(--color-paper),
+      var(--shadow-soft);
   }
 
   .member__name {

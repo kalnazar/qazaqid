@@ -1,6 +1,7 @@
 ---
 import type { Dictionary } from '@/i18n/types';
 
+import Glyph from '../ui/Glyph.astro';
 import Section from '../ui/Section.astro';
 
 interface Props {
@@ -11,7 +12,7 @@ const { content } = Astro.props;
 const ownColumn = content.columns.length - 1;
 ---
 
-<Section id="comparison" heading={content}>
+<Section id="comparison" heading={content} tone="tint">
   <div class="table-wrapper" role="region" aria-label={content.caption} tabindex="0">
     <table>
       <caption class="visually-hidden">{content.caption}</caption>
@@ -30,7 +31,16 @@ const ownColumn = content.columns.length - 1;
           <tr>
             <th scope="row">{row.feature}</th>
             {row.cells.map((cell, index) => (
-              <td class:list={{ own: index === ownColumn }}>{cell}</td>
+              <td class:list={{ own: index === ownColumn }}>
+                {index === ownColumn ? (
+                  <span class="own__value">
+                    <Glyph name="check" class="own__check" />
+                    {cell}
+                  </span>
+                ) : (
+                  cell
+                )}
+              </td>
             ))}
           </tr>
         ))}
@@ -43,6 +53,10 @@ const ownColumn = content.columns.length - 1;
 <style>
   .table-wrapper {
     overflow-x: auto;
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
   }
 
   table {
@@ -79,8 +93,26 @@ const ownColumn = content.columns.length - 1;
   }
 
   .own {
+    padding-left: var(--space-4);
+    background: var(--color-sky);
     font-weight: 600;
     color: var(--color-ink);
+  }
+
+  thead .own {
+    color: var(--color-link);
+  }
+
+  .own__value {
+    display: inline-flex;
+    gap: var(--space-2);
+  }
+
+  .own :global(.own__check) {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1em;
+    color: var(--color-verified);
   }
 
   .note {

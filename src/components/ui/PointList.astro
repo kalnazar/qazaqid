@@ -1,20 +1,32 @@
 ---
 import type { TitledText } from '@/i18n/types';
 
+import Glyph, { type GlyphName } from './Glyph.astro';
+
 interface Props {
   items: TitledText[];
+  /** One icon per item, in the same order. */
+  icons?: GlyphName[];
 }
 
-const { items } = Astro.props;
+const { items, icons = [] } = Astro.props;
 ---
 
 <ul class="points" role="list">
-  {items.map((item) => (
-    <li class="point">
-      <h3 class="point__title">{item.title}</h3>
-      <p class="point__text">{item.text}</p>
-    </li>
-  ))}
+  {items.map((item, index) => {
+    const icon = icons[index];
+    return (
+      <li class="point">
+        {icon && (
+          <span class="point__icon">
+            <Glyph name={icon} />
+          </span>
+        )}
+        <h3 class="point__title">{item.title}</h3>
+        <p class="point__text">{item.text}</p>
+      </li>
+    );
+  })}
 </ul>
 
 <style>
@@ -30,11 +42,37 @@ const { items } = Astro.props;
     gap: var(--space-2);
   }
 
+  .point__icon {
+    display: inline-grid;
+    place-items: center;
+    justify-self: start;
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: var(--space-3);
+    border-radius: 12px;
+    background: var(--color-sky);
+    color: var(--color-link);
+  }
+
+  :global(.section--tint) .point__icon {
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+  }
+
+  :global(.section--dark) .point__icon {
+    background: var(--color-navy-raised);
+    color: var(--color-cyan);
+  }
+
   .point__title {
     font-size: var(--text-md);
   }
 
   .point__text {
     color: var(--color-ink-muted);
+  }
+
+  :global(.section--dark) .point__text {
+    color: var(--color-on-navy-muted);
   }
 </style>

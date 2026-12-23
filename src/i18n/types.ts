@@ -76,6 +76,8 @@ export interface Dictionary {
     cta: string;
     skipToContent: string;
     languageLabel: string;
+    openMenu: string;
+    closeMenu: string;
   };
   hero: {
     title: string;

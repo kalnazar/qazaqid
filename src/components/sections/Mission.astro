@@ -14,7 +14,7 @@ const { content, common } = Astro.props;
 ---
 
 <Section id="mission" heading={content}>
-  <PointList items={content.points} />
+  <PointList items={content.points} icons={['users', 'landmark', 'graduation']} />
   <div class="sources">
     <SourceList
       label={common.sourcesLabel}

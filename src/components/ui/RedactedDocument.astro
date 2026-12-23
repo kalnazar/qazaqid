@@ -5,15 +5,17 @@ interface Props {
   content: RedactedDocumentContent;
   hiddenLabel: string;
   animate?: boolean;
+  /** Deep shadow for use on the dark hero. */
+  floating?: boolean;
 }
 
-const { content, hiddenLabel, animate = false } = Astro.props;
+const { content, hiddenLabel, animate = false, floating = false } = Astro.props;
 
 // Varied bar lengths read as real, differently sized values.
 const barWidths = [78, 46, 34, 58, 28, 64];
 ---
 
-<figure class:list={['document', { 'document--animate': animate }]}>
+<figure class:list={['document', { 'document--animate': animate, 'document--floating': floating }]}>
   <p class="document__title">{content.title}</p>
   <dl class="document__fields">
     {content.hiddenFields.map((field, index) => (
@@ -50,8 +52,19 @@ const barWidths = [78, 46, 34, 58, 28, 64];
 <style>
   .document {
     border: 1px solid var(--color-rule);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     background: var(--color-paper);
+  }
+
+  .document {
+    box-shadow: var(--shadow-soft);
+  }
+
+  .document--floating {
+    border-color: transparent;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-float);
+    color: var(--color-ink);
   }
 
   .document__title {

@@ -22,6 +22,8 @@ export const ru: Dictionary = {
     cta: 'Обсудить пилот',
     skipToContent: 'Перейти к содержанию',
     languageLabel: 'Язык сайта',
+    openMenu: 'Открыть меню',
+    closeMenu: 'Закрыть меню',
   },
   hero: {
     title: 'Докажите факт, не показывая документ',

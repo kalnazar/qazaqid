@@ -22,6 +22,8 @@ export const kk: Dictionary = {
     cta: 'Пилотты талқылау',
     skipToContent: 'Мазмұнға өту',
     languageLabel: 'Сайт тілі',
+    openMenu: 'Мәзірді ашу',
+    closeMenu: 'Мәзірді жабу',
   },
   hero: {
     title: 'Құжатты көрсетпей, фактіні дәлелдеңіз',

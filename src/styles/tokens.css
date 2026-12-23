@@ -11,6 +11,16 @@
   --color-verified-tint: #eaf6ef;
   --color-redaction: var(--color-ink);
 
+  /* Brand depth: night navy and the cyan of the logo */
+  --color-navy: #0a1834;
+  --color-navy-raised: #12264f;
+  --color-navy-line: rgb(255 255 255 / 0.12);
+  --color-on-navy: #f2f6ff;
+  --color-on-navy-muted: #a9b8d6;
+  --color-cyan: #3cc8f0;
+  --color-cyan-strong: #1fb3e0;
+  --color-sky: #edf3fd;
+
   /* Typography: one family, modular scale 1.25 from a 17px base */
   --font-sans: 'Geologica Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-sm: 0.875rem;
@@ -40,6 +50,9 @@
   --container-padding: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
   --header-height: 4rem;
   --radius: 6px;
+  --radius-lg: 14px;
+  --shadow-soft: 0 1px 2px rgb(10 24 52 / 0.06), 0 12px 32px -12px rgb(10 24 52 / 0.18);
+  --shadow-float: 0 30px 60px -20px rgb(0 0 0 / 0.55);
 
   /* Motion */
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
