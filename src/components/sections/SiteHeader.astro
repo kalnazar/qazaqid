@@ -273,22 +273,32 @@ const { locale, content, mailSubject } = Astro.props;
       background: var(--color-bg);
       box-shadow: var(--shadow-float);
 
-      /* Closed: faded and slightly raised. Visibility switches off after the fade,
-         so the hidden links can't be focused or tapped. */
+      /* Closed: rolled up behind the header and faded out. Visibility switches off only
+         after the closing finishes, so hidden links can't be focused or tapped.
+         The closing uses an even ease so the fade stays visible to the end; with
+         ease-out the panel was gone within a tenth of a second. */
       visibility: hidden;
       opacity: 0;
+      clip-path: inset(0 -2rem 100% -2rem);
       transform: translateY(-0.5rem);
       transition:
-        opacity 200ms var(--ease-out),
-        transform 240ms var(--ease-out),
-        visibility 0s linear 240ms;
+        opacity 300ms ease-in-out,
+        clip-path 340ms ease-in-out,
+        transform 340ms ease-in-out,
+        visibility 0s linear 340ms;
     }
 
+    /* Open: unrolls downwards, leaving room below for the shadow. */
     [data-menu-open] .site-header__menu {
       visibility: visible;
       opacity: 1;
+      clip-path: inset(0 -2rem -3rem -2rem);
       transform: none;
-      transition-delay: 0s;
+      transition:
+        opacity 240ms var(--ease-out),
+        clip-path 320ms var(--ease-out),
+        transform 320ms var(--ease-out),
+        visibility 0s;
     }
 
     .site-header__nav ul {
