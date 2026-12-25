@@ -6,6 +6,7 @@ import type { Dictionary } from '@/i18n/types';
 import Container from '../ui/Container.astro';
 import LanguageSwitcher from '../ui/LanguageSwitcher.astro';
 import Logo from '../ui/Logo.astro';
+import ThemeToggle from '../ui/ThemeToggle.astro';
 
 interface Props {
   locale: Locale;
@@ -37,6 +38,7 @@ const { locale, content, mailSubject } = Astro.props;
       </a>
     </div>
     <LanguageSwitcher current={locale} label={content.languageLabel} />
+    <ThemeToggle label={content.darkTheme} />
     <button
       class="site-header__toggle"
       type="button"
@@ -78,6 +80,28 @@ const { locale, content, mailSubject } = Astro.props;
       }
     });
 
+    // A tap anywhere outside the header closes the menu.
+    document.addEventListener('pointerdown', (event) => {
+      if (
+        header.hasAttribute('data-menu-open') &&
+        event.target instanceof Node &&
+        !header.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    });
+
+    // Scrolling the page closes the menu as well.
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (header.hasAttribute('data-menu-open')) {
+          setOpen(false);
+        }
+      },
+      { passive: true },
+    );
+
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && header.hasAttribute('data-menu-open')) {
         setOpen(false);
@@ -94,7 +118,8 @@ const { locale, content, mailSubject } = Astro.props;
     left: var(--space-2);
     z-index: 100;
     padding: var(--space-2) var(--space-4);
-    background: var(--color-paper);
+    background: var(--color-text);
+    color: var(--color-bg);
     transform: translateY(-200%);
   }
 
@@ -106,10 +131,10 @@ const { locale, content, mailSubject } = Astro.props;
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgb(10 24 52 / 0.92);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--color-navy-line);
-    color: var(--color-on-navy);
+    background: var(--color-header);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-text);
   }
 
   .site-header :global(.site-header__inner) {
@@ -138,24 +163,27 @@ const { locale, content, mailSubject } = Astro.props;
   }
 
   .site-header__nav a {
-    color: var(--color-on-navy-muted);
+    color: var(--color-text-muted);
   }
 
   .site-header__nav a:hover {
-    color: var(--color-paper);
+    color: var(--color-text);
   }
 
   .site-header__cta {
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--color-cyan);
-    border-radius: var(--radius);
-    color: var(--color-cyan);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--color-accent-line);
+    border-radius: var(--radius-pill);
+    color: var(--color-accent);
     font-weight: 500;
   }
 
   .site-header__cta:hover {
-    background: var(--color-cyan);
-    color: var(--color-navy);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   .site-header__toggle {
@@ -181,7 +209,7 @@ const { locale, content, mailSubject } = Astro.props;
       border: 0;
       border-radius: var(--radius);
       background: transparent;
-      color: var(--color-paper);
+      color: var(--color-text);
       cursor: pointer;
     }
 
@@ -235,19 +263,32 @@ const { locale, content, mailSubject } = Astro.props;
       top: 100%;
       right: 0;
       left: 0;
-      display: none;
+      display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: var(--space-5);
       margin: 0;
       padding: var(--space-4) var(--container-padding) var(--space-6);
-      border-bottom: 1px solid var(--color-navy-line);
-      background: var(--color-navy);
-      box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.6);
+      border-bottom: 1px solid var(--color-line);
+      background: var(--color-bg);
+      box-shadow: var(--shadow-float);
+
+      /* Closed: faded and slightly raised. Visibility switches off after the fade,
+         so the hidden links can't be focused or tapped. */
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-0.5rem);
+      transition:
+        opacity 200ms var(--ease-out),
+        transform 240ms var(--ease-out),
+        visibility 0s linear 240ms;
     }
 
     [data-menu-open] .site-header__menu {
-      display: flex;
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition-delay: 0s;
     }
 
     .site-header__nav ul {
@@ -258,9 +299,9 @@ const { locale, content, mailSubject } = Astro.props;
     .site-header__nav a {
       display: block;
       padding-block: var(--space-3);
-      border-bottom: 1px solid var(--color-navy-line);
+      border-bottom: 1px solid var(--color-line);
       font-size: var(--text-md);
-      color: var(--color-on-navy);
+      color: var(--color-text);
     }
 
     .site-header__cta {
@@ -269,9 +310,9 @@ const { locale, content, mailSubject } = Astro.props;
       min-height: 3rem;
       align-items: center;
       border: 0;
-      background: var(--color-cyan);
+      background: var(--color-accent);
       font-size: var(--text-base);
-      color: var(--color-navy);
+      color: var(--color-on-accent);
     }
   }
 </style>

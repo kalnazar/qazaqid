@@ -19,7 +19,11 @@ export interface LabeledValue {
 }
 
 export interface SectionHeading {
+  /** Short section name shown above the title. */
+  eyebrow?: string;
   title: string;
+  /** Second line of the title, set in the italic accent face. */
+  accent?: string;
   lead?: string;
 }
 
@@ -41,7 +45,14 @@ export interface Flow {
 
 export interface ComparisonRow {
   feature: string;
-  cells: [string, string, string];
+  cells: [string, string, string, string];
+}
+
+export interface Analogue {
+  name: string;
+  region: string;
+  status: string;
+  source: Source;
 }
 
 export type TeamMemberId = 'kalnazar' | 'zhukabayeva' | 'khan';
@@ -78,9 +89,11 @@ export interface Dictionary {
     languageLabel: string;
     openMenu: string;
     closeMenu: string;
+    darkTheme: string;
   };
   hero: {
     title: string;
+    accent: string;
     lead: string;
     affiliation: string;
     primaryCta: string;
@@ -90,6 +103,14 @@ export interface Dictionary {
   problem: SectionHeading & {
     stats: Stat[];
     sources: Source[];
+  };
+  europe: SectionHeading & {
+    highlight: TitledText & {
+      date: string;
+      source: Source;
+    };
+    analogues: Analogue[];
+    note: string;
   };
   solution: SectionHeading & {
     points: TitledText[];
@@ -110,7 +131,7 @@ export interface Dictionary {
   };
   comparison: SectionHeading & {
     caption: string;
-    columns: [string, string, string];
+    columns: [string, string, string, string];
     rows: ComparisonRow[];
     note: string;
   };
@@ -127,6 +148,7 @@ export interface Dictionary {
     contactLabel: string;
     mailSubject: string;
     closing: string;
+    closingAccent: string;
   };
   footer: {
     affiliation: string;

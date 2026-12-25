@@ -1,0 +1,83 @@
+---
+import Glyph from './Glyph.astro';
+
+interface Props {
+  /** Accessible name of the button: "Dark theme" in the page language. */
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<button
+  class="theme-toggle"
+  type="button"
+  aria-label={label}
+  aria-pressed="false"
+  data-theme-toggle
+>
+  <Glyph name="moon" class="theme-toggle__moon" />
+  <Glyph name="sun" class="theme-toggle__sun" />
+</button>
+
+<script>
+  const root = document.documentElement;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+
+  const apply = (theme: 'light' | 'dark') => {
+    root.dataset.theme = theme;
+    meta?.setAttribute('content', theme === 'dark' ? '#070b15' : '#ffffff');
+    for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+    }
+  };
+
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try {
+        localStorage.setItem('theme', next);
+      } catch {
+        // Storage can be unavailable in private mode; the choice then lasts for this page only.
+      }
+    });
+  }
+</script>
+
+<style>
+  .theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+  }
+
+  .theme-toggle :global(.glyph) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  /* Shows the theme you would switch to. */
+  .theme-toggle :global(.theme-toggle__sun),
+  :global([data-theme='dark']) .theme-toggle :global(.theme-toggle__moon) {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-toggle :global(.theme-toggle__sun) {
+    display: block;
+  }
+</style>

@@ -6,6 +6,7 @@ import Architecture from './sections/Architecture.astro';
 import Comparison from './sections/Comparison.astro';
 import Demo from './sections/Demo.astro';
 import DiplomaExample from './sections/DiplomaExample.astro';
+import Europe from './sections/Europe.astro';
 import Hero from './sections/Hero.astro';
 import Mission from './sections/Mission.astro';
 import Pilot from './sections/Pilot.astro';
@@ -28,6 +29,7 @@ const t = getDictionary(locale);
   <main id="main">
     <Hero content={t.hero} hiddenLabel={t.common.hiddenValue} mailSubject={t.pilot.mailSubject} />
     <Problem content={t.problem} common={t.common} />
+    <Europe content={t.europe} common={t.common} />
     <Solution content={t.solution} />
     <Architecture content={t.architecture} />
     <Demo content={t.demo} />

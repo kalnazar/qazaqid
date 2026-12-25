@@ -12,7 +12,10 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<Section id="demo" heading={content} tone="tint">
+<Section id="demo" heading={content}>
+  <p slot="aside" class="disclaimer">
+    {content.disclaimer}
+  </p>
   <ol class="steps" role="list">
     {idCardScreens.map((screen, index) => (
       <li class="step">
@@ -24,7 +27,6 @@ const { content } = Astro.props;
       </li>
     ))}
   </ol>
-  <p class="disclaimer">{content.disclaimer}</p>
 </Section>
 
 <style>
@@ -45,6 +47,19 @@ const { content } = Astro.props;
     padding-top: 6px;
   }
 
+  /* Keeps the five screens within one window on desktop. */
+  @media (min-width: 60rem) {
+    .step :global(.phone-screen) {
+      /* The screen height is what the window has left after the heading and captions.
+         Width follows from it and the 780×1690 screenshots, so each step keeps its
+         size before the lazy image loads. */
+      --screen-height: clamp(16rem, 100svh - var(--header-height) - 32rem, 30rem);
+
+      width: min(100%, calc(var(--screen-height) * 780 / 1690));
+      justify-self: center;
+    }
+  }
+
   .step__caption {
     display: grid;
     grid-template-columns: 1.75rem 1fr;
@@ -52,6 +67,7 @@ const { content } = Astro.props;
     gap: var(--space-2);
     margin-top: var(--space-2);
     font-size: var(--text-sm);
+    color: var(--color-text-muted);
   }
 
   .step__number {
@@ -59,17 +75,16 @@ const { content } = Astro.props;
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
+    border: 1px solid var(--color-accent-line);
     border-radius: 50%;
-    background: var(--color-navy);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent);
   }
 
   .disclaimer {
-    margin-top: var(--space-6);
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
+    color: var(--color-text-faint);
   }
 
   @media (max-width: 60rem) {

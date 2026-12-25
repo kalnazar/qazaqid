@@ -7,12 +7,14 @@ interface Props {
   items: TitledText[];
   /** One icon per item, in the same order. */
   icons?: GlyphName[];
+  /** cards: a grid of bordered cards; compact: a tight list with the icon beside the text. */
+  variant?: 'cards' | 'compact';
 }
 
-const { items, icons = [] } = Astro.props;
+const { items, icons = [], variant = 'cards' } = Astro.props;
 ---
 
-<ul class="points" role="list">
+<ul class:list={['points', `points--${variant}`]} role="list">
   {items.map((item, index) => {
     const icon = icons[index];
     return (
@@ -33,35 +35,29 @@ const { items, icons = [] } = Astro.props;
   .points {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    gap: var(--space-6) var(--space-7);
+    gap: var(--space-4);
   }
 
   .point {
     display: grid;
     align-content: start;
     gap: var(--space-2);
+    padding: clamp(1.25rem, 3vh, 2rem) var(--space-5);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
   }
 
   .point__icon {
     display: inline-grid;
     place-items: center;
     justify-self: start;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: var(--space-3);
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: clamp(0.5rem, 2vh, 1rem);
+    border: 1px solid var(--color-line-strong);
     border-radius: 12px;
-    background: var(--color-sky);
-    color: var(--color-link);
-  }
-
-  :global(.section--tint) .point__icon {
-    background: var(--color-paper);
-    box-shadow: var(--shadow-soft);
-  }
-
-  :global(.section--dark) .point__icon {
-    background: var(--color-navy-raised);
-    color: var(--color-cyan);
+    color: var(--color-accent);
   }
 
   .point__title {
@@ -69,10 +65,33 @@ const { items, icons = [] } = Astro.props;
   }
 
   .point__text {
-    color: var(--color-ink-muted);
+    color: var(--color-text-muted);
   }
 
-  :global(.section--dark) .point__text {
-    color: var(--color-on-navy-muted);
+  .points--compact {
+    grid-template-columns: 1fr;
+    gap: clamp(1rem, 2.6vh, 1.5rem);
+  }
+
+  .points--compact .point {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .points--compact .point__icon {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+
+  .points--compact .point__title {
+    font-size: var(--text-base);
+  }
+
+  .points--compact .point__text {
+    font-size: var(--text-sm);
   }
 </style>

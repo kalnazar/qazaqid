@@ -1,6 +1,8 @@
 ---
 import { localeHomePath, localeInfo, locales, type Locale } from '@/i18n';
 
+import Glyph from './Glyph.astro';
+
 interface Props {
   current: Locale;
   label: string;
@@ -9,8 +11,22 @@ interface Props {
 const { current, label } = Astro.props;
 ---
 
-<nav class="language-switcher" aria-label={label}>
-  <ul role="list">
+<div class="language-switcher" data-language-switcher>
+  <button
+    class="language-switcher__toggle"
+    type="button"
+    aria-expanded="false"
+    aria-controls="language-list"
+    data-language-toggle
+  >
+    <Glyph name="globe" class="language-switcher__globe" />
+    <span aria-hidden="true">{localeInfo[current].label}</span>
+    <span class="visually-hidden">
+      {label}: {localeInfo[current].name}
+    </span>
+    <Glyph name="chevronDown" class="language-switcher__chevron" />
+  </button>
+  <ul class="language-switcher__list" id="language-list" role="list" data-language-list>
     {locales.map((locale) => (
       <li>
         <a
@@ -19,38 +35,172 @@ const { current, label } = Astro.props;
           lang={locale}
           aria-current={locale === current ? 'page' : undefined}
         >
-          <span aria-hidden="true">{localeInfo[locale].label}</span>
-          <span class="visually-hidden">{localeInfo[locale].name}</span>
+          <span>{localeInfo[locale].name}</span>
+          <span class="language-switcher__code" aria-hidden="true">
+            {localeInfo[locale].label}
+          </span>
         </a>
       </li>
     ))}
   </ul>
-</nav>
+</div>
+
+<script>
+  import { scrollKey } from '@/utils/scroll';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-language-switcher]')) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-language-toggle]');
+    if (!toggle) continue;
+
+    const setOpen = (open: boolean) => {
+      root.toggleAttribute('data-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    const isOpen = () => root.hasAttribute('data-open');
+
+    toggle.addEventListener('click', () => setOpen(!isOpen()));
+
+    // Switching language keeps the reader at the same place: the section in view and how far
+    // into it they had scrolled. BaseLayout restores the position on the new page.
+    root.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a') : null;
+      if (!link) return;
+      if (link.getAttribute('aria-current') === 'page') {
+        // The page is already in this language: just close the list.
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      const headerBottom =
+        document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+      const sections = [...document.querySelectorAll<HTMLElement>('main > section')];
+      let index = -1;
+      sections.forEach((section, i) => {
+        if (section.getBoundingClientRect().top <= headerBottom + 1) index = i;
+      });
+      const section = sections[index];
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const position = { index, ratio: (headerBottom - rect.top) / rect.height };
+      try {
+        sessionStorage.setItem(scrollKey, JSON.stringify(position));
+      } catch {
+        // Without storage the new page simply opens at the top.
+      }
+    });
+
+    // The list closes on a tap outside it, on scroll and on Escape.
+    document.addEventListener('pointerdown', (event) => {
+      if (isOpen() && event.target instanceof Node && !root.contains(event.target)) {
+        setOpen(false);
+      }
+    });
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (isOpen()) setOpen(false);
+      },
+      { passive: true },
+    );
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>
 
 <style>
-  .language-switcher ul {
-    display: flex;
-    gap: var(--space-1);
+  .language-switcher {
+    position: relative;
   }
 
-  .language-switcher a {
+  .language-switcher__toggle {
     display: inline-flex;
     align-items: center;
-    min-height: 2rem;
-    padding-inline: var(--space-2);
+    gap: var(--space-2);
+    min-height: 2.5rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .language-switcher__toggle:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .language-switcher :global(.language-switcher__globe) {
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-text-muted);
+  }
+
+  .language-switcher :global(.language-switcher__chevron) {
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--color-text-muted);
+    transition: transform 160ms var(--ease-out);
+  }
+
+  [data-open] :global(.language-switcher__chevron) {
+    transform: rotate(180deg);
+  }
+
+  .language-switcher__list {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    z-index: 60;
+    display: none;
+    min-width: 11rem;
+    padding: var(--space-1);
+    border: 1px solid var(--color-line-strong);
     border-radius: var(--radius);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-float);
+  }
+
+  [data-open] .language-switcher__list {
+    display: block;
+  }
+
+  .language-switcher__list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 2.75rem;
+    padding-inline: var(--space-3);
+    border-radius: 6px;
     font-size: var(--text-sm);
-    color: var(--color-on-navy-muted);
+    color: var(--color-text-muted);
     text-decoration: none;
   }
 
-  .language-switcher a:hover {
-    color: var(--color-paper);
+  .language-switcher__list a:hover {
+    background: var(--color-line);
+    color: var(--color-text);
   }
 
-  .language-switcher a[aria-current='page'] {
-    background: var(--color-navy-raised);
-    color: var(--color-paper);
-    font-weight: 500;
+  .language-switcher__list a[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .language-switcher__code {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-faint);
+  }
+
+  .language-switcher__list a[aria-current='page'] .language-switcher__code {
+    color: var(--color-accent);
   }
 </style>

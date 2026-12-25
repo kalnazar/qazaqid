@@ -1,0 +1,178 @@
+---
+import type { Dictionary } from '@/i18n/types';
+
+import Glyph from '../ui/Glyph.astro';
+import Section from '../ui/Section.astro';
+
+interface Props {
+  content: Dictionary['europe'];
+  common: Dictionary['common'];
+}
+
+const { content, common } = Astro.props;
+const { highlight } = content;
+---
+
+<Section id="europe" heading={content} split>
+  <Fragment slot="below-header">
+    <article class="highlight">
+      <span class="highlight__icon">
+        <Glyph name="atom" />
+      </span>
+      <div class="highlight__body">
+        <p class="highlight__date">{highlight.date}</p>
+        <h3 class="highlight__title">{highlight.title}</h3>
+        <p class="highlight__text">{highlight.text}</p>
+        <a class="source" href={highlight.source.url} target="_blank" rel="noopener noreferrer">
+          {highlight.source.label}
+          <span class="visually-hidden">({common.externalLink})</span>
+        </a>
+      </div>
+    </article>
+    <p class="note">
+      <Glyph name="shield" class="note__icon" />
+      {content.note}
+    </p>
+  </Fragment>
+
+  <ul class="analogues" role="list">
+    {content.analogues.map((analogue) => (
+      <li class="analogue">
+        <div class="analogue__head">
+          <h3 class="analogue__name">{analogue.name}</h3>
+          <p class="analogue__region">{analogue.region}</p>
+        </div>
+        <div class="analogue__body">
+          <p class="analogue__status">{analogue.status}</p>
+          <a class="source" href={analogue.source.url} target="_blank" rel="noopener noreferrer">
+            {analogue.source.label}
+            <span class="visually-hidden">({common.externalLink})</span>
+          </a>
+        </div>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .highlight {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: clamp(0.5rem, 2vh, 1.5rem);
+    padding: clamp(1rem, 2.6vh, 1.5rem);
+    border: 1px solid var(--color-accent-line);
+    border-radius: var(--radius-lg);
+    background:
+      linear-gradient(120deg, var(--color-accent-soft), transparent 60%), var(--color-surface);
+  }
+
+  .highlight__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-accent-line);
+    border-radius: 12px;
+    color: var(--color-accent);
+  }
+
+  .highlight__body {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .highlight__date {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    color: var(--color-accent);
+  }
+
+  .highlight__title {
+    font-size: var(--text-md);
+    line-height: 1.25;
+  }
+
+  .highlight__text {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .analogues {
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .analogue {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-4);
+    padding: clamp(0.875rem, 2.2vh, 1.375rem) var(--space-5);
+  }
+
+  .analogue + .analogue {
+    border-top: 1px solid var(--color-line);
+  }
+
+  .analogue__head {
+    display: grid;
+    align-content: start;
+    gap: var(--space-1);
+  }
+
+  .analogue__name {
+    font-size: var(--text-base);
+    line-height: 1.3;
+  }
+
+  .analogue__region {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+
+  .analogue__body {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .analogue__status {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .source {
+    justify-self: start;
+    font-size: var(--text-xs);
+    color: var(--color-text-faint);
+  }
+
+  .source:hover {
+    color: var(--color-accent);
+  }
+
+  .note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    font-weight: 500;
+  }
+
+  .note :global(.note__icon) {
+    flex-shrink: 0;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: 0.1em;
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 36rem) {
+    .analogue {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+  }
+</style>

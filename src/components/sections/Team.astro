@@ -13,7 +13,7 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<Section id="team" heading={content} tone="tint">
+<Section id="team" heading={content}>
   <ul class="members" role="list">
     {content.members.map((member) => (
       <li class="member">
@@ -54,22 +54,30 @@ const { content } = Astro.props;
     border-radius: 50%;
     object-fit: cover;
     box-shadow:
-      0 0 0 4px var(--color-paper),
-      var(--shadow-soft);
+      0 0 0 1px var(--color-line-strong),
+      0 0 0 6px var(--color-bg),
+      0 0 0 7px var(--color-accent-line);
   }
 
   .member__name {
     font-size: var(--text-md);
   }
 
+  .member__role {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+
   .member__details {
     margin-top: var(--space-2);
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
+    color: var(--color-text-muted);
   }
 
   .status {
-    margin-top: var(--space-7);
-    color: var(--color-ink-muted);
+    margin-top: clamp(1.25rem, 4vh, 3rem);
+    color: var(--color-text-muted);
   }
 </style>

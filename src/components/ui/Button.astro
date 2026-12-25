@@ -1,8 +1,8 @@
 ---
 interface Props {
   href: string;
-  /** primary: solid blue on light; accent: cyan on navy; text: underlined link. */
-  variant?: 'primary' | 'accent' | 'text';
+  /** primary: filled cyan pill with an arrow; ghost: outlined pill. */
+  variant?: 'primary' | 'ghost';
 }
 
 const { href, variant = 'primary' } = Astro.props;
@@ -10,50 +10,61 @@ const { href, variant = 'primary' } = Astro.props;
 
 <a href={href} class:list={['button', `button--${variant}`]}>
   <slot />
+  {variant === 'primary' && (
+    <svg class="button__arrow" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M3 8h9.5M8.5 4l4 4-4 4" />
+    </svg>
+  )}
 </a>
 
 <style>
   .button {
     display: inline-flex;
     align-items: center;
-    min-height: 3rem;
+    gap: var(--space-3);
+    min-height: 3.25rem;
+    padding-inline: var(--space-6);
+    border-radius: var(--radius-pill);
     font-weight: 500;
-  }
-
-  .button--primary,
-  .button--accent {
-    padding-inline: var(--space-5);
-    border-radius: var(--radius);
     text-decoration: none;
-    transition: background-color 150ms ease;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
   }
 
   .button--primary {
-    background: var(--color-link);
-    color: var(--color-paper);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 
   .button--primary:hover {
-    background: var(--color-link-hover);
-    color: var(--color-paper);
+    background: var(--color-accent-strong);
+    color: var(--color-on-accent);
   }
 
-  .button--accent {
-    background: var(--color-cyan);
-    color: var(--color-navy);
+  .button--ghost {
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-text);
   }
 
-  .button--accent:hover {
-    background: var(--color-cyan-strong);
-    color: var(--color-navy);
+  .button--ghost:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
   }
 
-  .button--text {
-    color: inherit;
+  .button__arrow {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 160ms var(--ease-out);
   }
 
-  .button--text:hover {
-    color: inherit;
-    text-decoration-thickness: 2px;
+  .button:hover .button__arrow {
+    transform: translateX(3px);
   }
 </style>

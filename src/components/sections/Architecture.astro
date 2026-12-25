@@ -21,6 +21,7 @@ const flowSteps = [
 ---
 
 <Section id="architecture" heading={content}>
+  <PointList slot="aside" items={content.principles} icons={['eye', 'atom']} variant="compact" />
   <div class="diagram">
     <ol class="chain" role="list">
       {flowSteps.map(({ role, icon, flow, featured }, index) => (
@@ -63,22 +64,23 @@ const flowSteps = [
       </div>
     </div>
   </div>
-
-  <div class="principles">
-    <PointList items={content.principles} icons={['eye', 'atom']} />
-  </div>
 </Section>
 
 <style>
   .diagram {
+    --link-gap: clamp(1rem, 3vh, 2.5rem);
     --flow-width: 8.5rem;
     --gap: var(--space-4);
     /* Half the width of one node column: where the registry links attach. */
     --node-center: calc((100% - 2 * var(--flow-width) - 4 * var(--gap)) / 6);
 
-    padding: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+    padding: clamp(0.875rem, 2.5vh, 1.75rem);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-lg);
-    background: var(--color-sky);
+    background:
+      linear-gradient(var(--color-line) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--color-line) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--color-surface);
   }
 
   .chain {
@@ -95,13 +97,15 @@ const flowSteps = [
     position: relative;
     z-index: 1;
     display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-content: start;
-    gap: var(--space-2);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
     height: 100%;
-    padding: var(--space-5);
+    padding: clamp(1rem, 2.4vh, 1.5rem);
+    border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-lg);
-    background: var(--color-paper);
-    box-shadow: var(--shadow-soft);
+    background: var(--color-surface-raised);
   }
 
   .node h3 {
@@ -109,35 +113,32 @@ const flowSteps = [
   }
 
   .node p {
+    grid-column: 1 / -1;
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
+    color: var(--color-text-muted);
   }
 
   .node__icon {
     display: inline-grid;
     place-items: center;
     justify-self: start;
-    width: 2.75rem;
-    height: 2.75rem;
-    margin-bottom: var(--space-2);
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-line-strong);
     border-radius: 10px;
-    background: var(--color-sky);
-    color: var(--color-link);
+    color: var(--color-accent);
   }
 
   .node--featured {
-    background: var(--color-navy);
-    color: var(--color-on-navy);
-    box-shadow: var(--shadow-float);
-  }
-
-  .node--featured p {
-    color: var(--color-on-navy-muted);
+    border-color: var(--color-accent-line);
+    background:
+      linear-gradient(160deg, var(--color-accent-soft), transparent 70%),
+      var(--color-surface-raised);
+    box-shadow: 0 0 40px -10px var(--color-accent-line);
   }
 
   .node--featured .node__icon {
-    background: var(--color-navy-raised);
-    color: var(--color-cyan);
+    border-color: var(--color-accent-line);
   }
 
   .flow {
@@ -150,13 +151,14 @@ const flowSteps = [
 
   .flow__label {
     font-weight: 500;
+    color: var(--color-text-muted);
   }
 
   .flow__arrow {
     position: relative;
     width: 100%;
-    height: 2px;
-    background: var(--color-link);
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-accent));
   }
 
   .flow__arrow::after {
@@ -164,27 +166,27 @@ const flowSteps = [
     position: absolute;
     top: -4px;
     right: 0;
-    width: 10px;
-    height: 10px;
-    border-top: 2px solid var(--color-link);
-    border-right: 2px solid var(--color-link);
+    width: 9px;
+    height: 9px;
+    border-top: 1px solid var(--color-accent);
+    border-right: 1px solid var(--color-accent);
     transform: rotate(45deg);
   }
 
   .flow__tech {
-    padding: 0.125rem var(--space-3);
-    border-radius: 999px;
-    background: var(--color-navy);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-cyan);
+    padding: 0.15rem var(--space-3);
+    border: 1px solid var(--color-accent-line);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-accent);
   }
 
   .registry-row {
     position: relative;
     display: grid;
     justify-items: center;
-    padding-top: var(--space-7);
+    padding-top: var(--link-gap);
   }
 
   /* Dashed links from the issuer and the verifier down to the registry. */
@@ -193,8 +195,8 @@ const flowSteps = [
     top: 0;
     right: var(--node-center);
     left: var(--node-center);
-    height: calc(var(--space-7) + 2.5rem);
-    border: 2px dashed rgb(29 95 224 / 0.45);
+    height: calc(var(--link-gap) + 2.5rem);
+    border: 1px dashed var(--color-accent-line);
     border-top: none;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
@@ -203,11 +205,11 @@ const flowSteps = [
     position: relative;
     display: flex;
     gap: var(--space-4);
-    max-width: 34rem;
-    padding: var(--space-5);
-    border: 2px dashed var(--color-link);
+    max-width: 40rem;
+    padding: clamp(1rem, 2.4vh, 1.5rem);
+    border: 1px dashed var(--color-accent-line);
     border-radius: var(--radius-lg);
-    background: var(--color-paper);
+    background: var(--color-surface-raised);
   }
 
   .registry .node__icon {
@@ -221,11 +223,7 @@ const flowSteps = [
 
   .registry p {
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
-  }
-
-  .principles {
-    margin-top: var(--space-8);
+    color: var(--color-text-muted);
   }
 
   @media (max-width: 60rem) {

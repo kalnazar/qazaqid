@@ -1,5 +1,22 @@
 ---
-import Landing from '@/components/Landing.astro';
+import { localeHomePath } from '@/i18n';
+
+// Kazakh is now the default language and lives at the site root.
+// This page keeps old /kk/ links working.
+const target = localeHomePath('kk');
+const canonical = Astro.site ? new URL(target, Astro.site).toString() : target;
 ---
 
-<Landing locale="kk" />
+<!doctype html>
+<html lang="kk">
+  <head>
+    <meta charset="utf-8" />
+    <title>QazaqID</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+  </head>
+  <body>
+    <a href={target}>QazaqID</a>
+  </body>
+</html>

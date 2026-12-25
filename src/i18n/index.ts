@@ -1,11 +1,12 @@
 import { withBase } from '@/utils/url';
 
 import { defaultLocale, type Locale } from './config';
+import { en } from './en';
 import { kk } from './kk';
 import { ru } from './ru';
 import type { Dictionary } from './types';
 
-const dictionaries: Record<Locale, Dictionary> = { ru, kk };
+const dictionaries: Record<Locale, Dictionary> = { kk, ru, en };
 
 export function getDictionary(locale: Locale = defaultLocale): Dictionary {
   return dictionaries[locale];

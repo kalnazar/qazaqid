@@ -2,6 +2,7 @@
 import '@/styles/global.css';
 
 import { defaultLocale, localeHomePath, localeInfo, locales, type Locale } from '@/i18n';
+import { scrollKey } from '@/utils/scroll';
 import { absoluteUrl, withBase } from '@/utils/url';
 
 interface Props {
@@ -31,10 +32,32 @@ const alternates = [
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      // Runs before the first paint: applies the saved theme and marks that scripts work,
+      // so neither the colors nor the scroll animations flash.
+      (() => {
+        const root = document.documentElement;
+        let theme = 'light';
+        try {
+          if (localStorage.getItem('theme') === 'dark') theme = 'dark';
+        } catch {
+          // Storage can be unavailable; the light theme is used then.
+        }
+        root.dataset.theme = theme;
+        root.classList.add('js');
+      })();
+    </script>
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     {alternates.map((alternate) => (
       <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />
     ))}
+
+    {locales
+      .filter((other) => other !== locale)
+      .map((other) => (
+        <link rel="prefetch" href={localeHomePath(other)} />
+      ))}
 
     <link rel="icon" type="image/png" href={withBase('favicon.png')} />
     <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
@@ -49,5 +72,73 @@ const alternates = [
   </head>
   <body>
     <slot />
+    <script is:inline define:vars={{ scrollKey }}>
+      // After a language switch, opens the page at the place the reader left. Runs before the
+      // first paint, so the page does not show its top first.
+      let saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(scrollKey) ?? 'null');
+        sessionStorage.removeItem(scrollKey);
+      } catch {
+        saved = null;
+      }
+      const section = saved && document.querySelectorAll('main > section')[saved.index];
+      if (section) {
+        const root = document.documentElement;
+        const header = document.querySelector('.site-header');
+        const place = () => {
+          const top = section.getBoundingClientRect().top + window.scrollY;
+          const offset = header ? header.offsetHeight : 0;
+          window.scrollTo({
+            top: top - offset + saved.ratio * section.offsetHeight,
+            behavior: 'instant',
+          });
+        };
+        place();
+
+        // Content already in view shows at once instead of fading in again.
+        root.classList.add('reveal-instant');
+        for (const target of document.querySelectorAll('[data-reveal]')) {
+          const rect = target.getBoundingClientRect();
+          if (rect.top < window.innerHeight && rect.bottom > 0) target.classList.add('is-visible');
+        }
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => root.classList.remove('reveal-instant')),
+        );
+
+        // Web fonts can change line breaks; place again once they load, unless the reader
+        // has started scrolling.
+        let moved = false;
+        const stop = () => (moved = true);
+        for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+          window.addEventListener(type, stop, { once: true, passive: true });
+        }
+        document.fonts?.ready.then(() => {
+          if (!moved) place();
+        });
+      }
+    </script>
+    <script>
+      // Elements marked with data-reveal fade in the first time they scroll into view.
+      const targets = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        targets.forEach((target) => target.classList.add('is-visible'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -10% 0px', threshold: 0.1 },
+        );
+        targets.forEach((target) => observer.observe(target));
+      }
+    </script>
   </body>
 </html>

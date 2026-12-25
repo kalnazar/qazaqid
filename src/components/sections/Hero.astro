@@ -18,16 +18,15 @@ const { content, hiddenLabel, mailSubject } = Astro.props;
 <section class="hero" aria-labelledby="hero-title">
   <Container class="hero__inner">
     <div class="hero__text">
-      <p class="hero__affiliation">{content.affiliation}</p>
+      <p class="eyebrow">{content.affiliation}</p>
       <h1 id="hero-title" class="hero__title">
         {content.title}
+        <span class="accent-line">{content.accent}</span>
       </h1>
       <p class="hero__lead">{content.lead}</p>
       <div class="hero__actions">
-        <Button href={mailtoHref(mailSubject)} variant="accent">
-          {content.primaryCta}
-        </Button>
-        <Button href="#solution" variant="text">
+        <Button href={mailtoHref(mailSubject)}>{content.primaryCta}</Button>
+        <Button href="#solution" variant="ghost">
           {content.secondaryCta}
         </Button>
       </div>
@@ -42,22 +41,25 @@ const { content, hiddenLabel, mailSubject } = Astro.props;
   .hero {
     position: relative;
     overflow: hidden;
-    padding-block: clamp(3.5rem, 2rem + 7vw, 8rem) clamp(4.5rem, 3rem + 7vw, 9rem);
-    color: var(--color-on-navy);
-    background:
-      radial-gradient(40rem 30rem at 78% 45%, rgb(60 200 240 / 0.22), transparent 65%),
-      radial-gradient(50rem 40rem at 0% 100%, rgb(29 95 224 / 0.28), transparent 60%),
-      var(--color-navy);
+    padding-block: clamp(3rem, 2rem + 6vw, 5rem);
   }
 
-  /* A faint dot grid, like the pixels trailing the logo's shield. */
+  /* The first screen fills the window below the header on larger screens. */
+  @media (min-width: 60rem) {
+    .hero {
+      display: flex;
+      align-items: center;
+      min-height: calc(100svh - var(--header-height));
+      padding-block: clamp(2rem, 6vh, 4.5rem);
+    }
+  }
+
+  /* A soft cyan glow behind the document. */
   .hero::before {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
-    background-size: 22px 22px;
-    mask-image: linear-gradient(115deg, transparent 35%, black 75%);
+    background: radial-gradient(36rem 28rem at 80% 50%, var(--color-glow), transparent 70%);
     pointer-events: none;
   }
 
@@ -66,56 +68,43 @@ const { content, hiddenLabel, mailSubject } = Astro.props;
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: center;
-    gap: clamp(2.5rem, 1rem + 5vw, 6rem);
+    gap: clamp(3rem, 1rem + 6vw, 7rem);
   }
 
   .hero__text {
     display: grid;
-    gap: var(--space-5);
-  }
-
-  .hero__affiliation {
-    justify-self: start;
-    padding: var(--space-1) var(--space-3);
-    border: 1px solid var(--color-navy-line);
-    border-radius: 999px;
-    font-size: var(--text-sm);
-    color: var(--color-on-navy-muted);
+    justify-items: start;
+    gap: clamp(1rem, 3.2vh, 2rem);
   }
 
   .hero__title {
     font-size: var(--text-display);
-    font-weight: 600;
+    font-weight: 650;
     line-height: var(--leading-tight);
-    letter-spacing: -0.03em;
-    color: var(--color-paper);
+    letter-spacing: -0.04em;
+  }
+
+  .hero__title .accent-line {
+    margin-top: 0.08em;
+    letter-spacing: -0.025em;
   }
 
   .hero__lead {
-    max-width: 34rem;
-    font-size: var(--text-md);
-    color: var(--color-on-navy-muted);
+    max-width: 32rem;
+    font-size: clamp(var(--text-base), 2.4vh, var(--text-md));
+    color: var(--color-text-muted);
   }
 
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3) var(--space-6);
+    gap: var(--space-3);
     margin-top: var(--space-2);
-  }
-
-  .hero__document {
-    transform: rotate(-1.5deg);
   }
 
   @media (max-width: 56rem) {
     .hero :global(.hero__inner) {
       grid-template-columns: 1fr;
-    }
-
-    .hero__document {
-      transform: none;
     }
   }
 </style>

@@ -5,7 +5,7 @@ interface Props {
   content: RedactedDocumentContent;
   hiddenLabel: string;
   animate?: boolean;
-  /** Deep shadow for use on the dark hero. */
+  /** Accent frame and deep shadow, for the hero. */
   floating?: boolean;
 }
 
@@ -47,30 +47,34 @@ const barWidths = [78, 46, 34, 58, 28, 64];
     ))}
   </dl>
   <figcaption class="document__note">{content.note}</figcaption>
+  {animate && <span class="document__scan" aria-hidden="true" />}
 </figure>
 
 <style>
   .document {
-    border: 1px solid var(--color-rule);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-lg);
-    background: var(--color-paper);
-  }
-
-  .document {
-    box-shadow: var(--shadow-soft);
+    background: var(--color-surface);
   }
 
   .document--floating {
-    border-color: transparent;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-float);
-    color: var(--color-ink);
+    border-color: var(--color-accent-line);
+    background:
+      linear-gradient(160deg, var(--color-accent-soft), transparent 45%), var(--color-surface);
+    box-shadow:
+      0 0 0 6px var(--color-accent-soft),
+      var(--shadow-float);
   }
 
   .document__title {
     padding: var(--space-4) var(--space-5);
-    border-bottom: 1px solid var(--color-rule);
-    font-weight: 600;
+    border-bottom: 1px solid var(--color-line);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-text);
   }
 
   .document__fields {
@@ -83,32 +87,35 @@ const barWidths = [78, 46, 34, 58, 28, 64];
     align-items: center;
     gap: var(--space-4);
     min-height: 2.75rem;
-    border-bottom: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-line);
   }
 
   .document__row dt {
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
+    color: var(--color-text-muted);
   }
 
   .document__bar {
     display: block;
     width: var(--bar-width);
-    height: 0.875rem;
+    height: 0.75rem;
+    border-radius: 3px;
     background: var(--color-redaction);
     transform-origin: left center;
   }
 
   .document__row--revealed {
+    margin-block: var(--space-2) 0;
+    padding-block: var(--space-2);
     margin-inline: calc(-1 * var(--space-3));
     padding-inline: var(--space-3);
-    border-bottom: none;
+    border: 1px solid var(--color-verified-line);
     border-radius: var(--radius);
-    background: var(--color-verified-tint);
+    background: var(--color-verified-soft);
   }
 
   .document__row--revealed + .document__row--revealed {
-    margin-top: 2px;
+    margin-top: var(--space-1);
   }
 
   .document__row--revealed dt {
@@ -120,7 +127,8 @@ const barWidths = [78, 46, 34, 58, 28, 64];
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    font-weight: 600;
+    font-weight: 500;
+    color: var(--color-text);
   }
 
   .document__check {
@@ -137,7 +145,7 @@ const barWidths = [78, 46, 34, 58, 28, 64];
   .document__note {
     padding: var(--space-3) var(--space-5) var(--space-4);
     font-size: var(--text-sm);
-    color: var(--color-ink-muted);
+    color: var(--color-text-faint);
   }
 
   /* The page's single orchestrated moment: fields get redacted one by one. */
@@ -146,9 +154,75 @@ const barWidths = [78, 46, 34, 58, 28, 64];
     animation-delay: calc(400ms + var(--bar-index) * 110ms);
   }
 
+  /* After the intro, a verifier's scan line sweeps the card again and again,
+     and the one disclosed fact lights up as it passes. */
+  .document__scan {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3.5rem;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--color-accent-soft) 60%,
+      var(--color-accent-line)
+    );
+    border-bottom: 1px solid var(--color-accent);
+    box-shadow: 0 6px 18px -6px var(--color-accent-line);
+    opacity: 0;
+    pointer-events: none;
+    animation: scan 6s linear 2s infinite;
+  }
+
   .document--animate .document__row--revealed {
-    animation: reveal 500ms var(--ease-out) both;
-    animation-delay: 1100ms;
+    animation:
+      reveal 500ms var(--ease-out) 1100ms both,
+      confirm 6s linear 2s infinite;
+  }
+
+  @keyframes scan {
+    0% {
+      opacity: 0;
+      transform: translateY(-3.5rem);
+    }
+
+    6% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 1;
+      transform: translateY(27rem);
+    }
+
+    54%,
+    100% {
+      opacity: 0;
+      transform: translateY(27rem);
+    }
+  }
+
+  @keyframes confirm {
+    0%,
+    34%,
+    60%,
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+
+    42% {
+      box-shadow: 0 0 0 4px var(--color-verified-soft);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .document__scan {
+      display: none;
+    }
+
+    .document--animate .document__row--revealed {
+      animation: none;
+    }
   }
 
   @keyframes redact {

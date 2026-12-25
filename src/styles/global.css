@@ -1,4 +1,6 @@
 @import '@fontsource-variable/geologica';
+@import '@fontsource-variable/lora/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
 @import './tokens.css';
 
 *,
@@ -9,19 +11,41 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--header-height) + var(--space-5));
+  scroll-padding-top: var(--header-height);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
   font-family: var(--font-sans);
   font-size: var(--text-base);
   font-weight: 350;
   line-height: var(--leading-body);
-  color: var(--color-ink);
-  background: var(--color-paper);
+  color: var(--color-text);
+  background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Sparse points of light behind the whole page. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 68% 9%, var(--color-star), transparent),
+    radial-gradient(1.5px 1.5px at 84% 42%, var(--color-star-accent), transparent),
+    radial-gradient(1px 1px at 33% 61%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 91% 77%, var(--color-star), transparent),
+    radial-gradient(1.5px 1.5px at 7% 88%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 52% 34%, var(--color-star), transparent),
+    radial-gradient(1px 1px at 46% 92%, var(--color-star-accent), transparent);
+  background-size: 640px 640px;
+  pointer-events: none;
 }
 
 h1,
@@ -40,6 +64,7 @@ h1,
 h2,
 h3 {
   font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: var(--leading-snug);
   text-wrap: balance;
 }
@@ -64,17 +89,21 @@ img {
 }
 
 a {
-  color: var(--color-link);
+  color: var(--color-accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--color-link-hover);
+  color: var(--color-accent-strong);
+}
+
+::selection {
+  background: var(--color-accent-line);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-link);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
@@ -90,6 +119,32 @@ a:hover {
   border: 0;
 }
 
+/* Scroll reveal. Without scripts the .js class is absent and everything stays visible. */
+.js [data-reveal] {
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* Used for one frame after a language switch, while the reader's place is restored. */
+.reveal-instant [data-reveal] {
+  transition: none;
+}
+
+/* A printout shows every section, scrolled to or not. */
+@media print {
+  .js [data-reveal]:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -99,7 +154,68 @@ a:hover {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
+  }
+}
+
+/* The italic second line of a heading. */
+.accent-line {
+  display: block;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  color: var(--color-accent);
+}
+
+/* Small mono label with a leading rule, above a heading. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.eyebrow::before {
+  content: '';
+  width: 2rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+/* Rounded mono tag for short technical terms. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.chip--accent {
+  border-color: var(--color-accent-line);
+  color: var(--color-accent);
+}
+
+/* Moving between language versions cross-fades instead of flashing a blank page. */
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }

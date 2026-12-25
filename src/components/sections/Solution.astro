@@ -11,6 +11,6 @@ interface Props {
 const { content } = Astro.props;
 ---
 
-<Section id="solution" heading={content} tone="tint">
+<Section id="solution" heading={content}>
   <PointList items={content.points} icons={['phone', 'eye', 'noDatabase']} />
 </Section>

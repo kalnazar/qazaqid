@@ -15,17 +15,18 @@ const { content, ctaLabel } = Astro.props;
 const mailto = mailtoHref(content.mailSubject);
 ---
 
-<Section id="pilot" heading={content} tone="dark">
+<Section id="pilot" heading={content}>
+  <p slot="aside" class="closing">
+    {content.closing}
+    <span class="accent-line">{content.closingAccent}</span>
+  </p>
   <PointList items={content.items} icons={['flask', 'shield', 'plug']} />
   <div class="contact">
-    <Button href={mailto} variant="accent">
-      {ctaLabel}
-    </Button>
+    <Button href={mailto}>{ctaLabel}</Button>
     <p class="contact__email">
       {content.contactLabel} <a href={mailto}>{contactEmail}</a>
     </p>
   </div>
-  <p class="closing">{content.closing}</p>
 </Section>
 
 <style>
@@ -34,23 +35,21 @@ const mailto = mailtoHref(content.mailSubject);
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3) var(--space-6);
-    margin-top: var(--space-7);
+    margin-top: clamp(1.25rem, 4vh, 3rem);
   }
 
   .contact__email {
-    color: var(--color-on-navy-muted);
+    color: var(--color-text-muted);
   }
 
   .contact__email a {
-    color: var(--color-paper);
+    color: var(--color-text);
   }
 
   .closing {
-    margin-top: var(--space-8);
-    font-size: var(--text-display);
-    font-weight: 600;
+    font-size: clamp(2rem, min(1rem + 3.2vw, 7vh), 4.25rem);
+    font-weight: 650;
     line-height: var(--leading-tight);
-    letter-spacing: -0.03em;
-    color: var(--color-paper);
+    letter-spacing: -0.04em;
   }
 </style>
